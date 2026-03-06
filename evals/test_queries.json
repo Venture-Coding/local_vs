@@ -1,0 +1,102 @@
+{
+    "colloquial": [
+        {
+            "query": "guy who fixes cars",
+            "expected_group": "941"
+        },
+        {
+            "query": "coffee shop owner",
+            "expected_group": "511"
+        },
+        {
+            "query": "house builder",
+            "expected_group": "301"
+        },
+        {
+            "query": "fish farm",
+            "expected_group": "021"
+        },
+        {
+            "query": "taxi driver",
+            "expected_group": "461"
+        },
+        {
+            "query": "software developer",
+            "expected_group": "702"
+        },
+        {
+            "query": "nurse in a hospital",
+            "expected_group": "840"
+        }
+    ],
+    "business_formal": [
+        {
+            "query": "light vehicle repair and maintenance",
+            "expected_group": "941"
+        },
+        {
+            "query": "cafe and restaurant operation",
+            "expected_group": "511"
+        },
+        {
+            "query": "residential building construction",
+            "expected_group": "301"
+        },
+        {
+            "query": "aquaculture and mariculture",
+            "expected_group": "021"
+        },
+        {
+            "query": "road freight transport",
+            "expected_group": "461"
+        },
+        {
+            "query": "computer systems design",
+            "expected_group": "702"
+        },
+        {
+            "query": "general practice medical services",
+            "expected_group": "840"
+        }
+    ],
+    "jargon_heavy": [
+        {
+            "query": "HVAC installation and servicing",
+            "expected_group": "342"
+        },
+        {
+            "query": "alluvial gold mining",
+            "expected_group": "101"
+        },
+        {
+            "query": "solar panel PV system installation",
+            "expected_group": "343"
+        },
+        {
+            "query": "cloud SaaS platform",
+            "expected_group": "702"
+        },
+        {
+            "query": "containerised freight forwarding",
+            "expected_group": "730"
+        }
+    ],
+    "edge_cases": [
+        {
+            "query": "Uber driver rideshare",
+            "expected_group": "461"
+        },
+        {
+            "query": "Instagram influencer content creator",
+            "expected_group": "900"
+        },
+        {
+            "query": "weed control agricultural spray",
+            "expected_group": "014"
+        },
+        {
+            "query": "drone aerial photography",
+            "expected_group": "692"
+        }
+    ]
+}

@@ -1,0 +1,28 @@
+job_code,title,description,category,aliases
+AUTO-101,Automotive Service Technician,Inspects diagnoses and repairs automobiles light trucks and vans. Performs oil changes brake repairs and engine diagnostics.,Automotive,mechanic car repair auto technician vehicle maintenance
+AUTO-102,Auto Body Repair Technician,Restores damaged vehicle bodies by straightening dented panels repairing rust and refinishing painted surfaces.,Automotive,body shop panel beater collision repair painter
+AUTO-103,Diesel Mechanic,Maintains and repairs diesel engines in trucks buses and heavy equipment. Diagnoses fuel systems and electrical faults.,Automotive,truck mechanic heavy vehicle HGV diesel technician
+AUTO-104,Motorcycle Mechanic,Services and repairs motorcycles scooters and other small engine vehicles.,Automotive,bike mechanic two-wheeler small engine repair
+AUTO-105,Tire Technician,Mounts balances and repairs tires on passenger and commercial vehicles.,Automotive,tire fitter wheel alignment puncture repair
+AUTO-106,Auto Electrician,Diagnoses and repairs electrical systems in vehicles including wiring batteries alternators and ignition systems.,Automotive,vehicle electrician car wiring auto electronics
+AUTO-107,Fleet Maintenance Technician,Manages preventive and corrective maintenance for fleets of vehicles.,Automotive,fleet mechanic transport maintenance vehicle fleet
+AUTO-108,Transmission Specialist,Overhauls and repairs manual and automatic transmissions and drivetrain components.,Automotive,gearbox technician drivetrain specialist
+MECH-201,Industrial Mechanic,Installs and maintains production machinery and mechanical equipment in manufacturing plants.,Mechanical,machinery maintenance millwright plant mechanic
+MECH-202,HVAC Technician,Installs services and repairs heating ventilation air conditioning and refrigeration systems.,Mechanical,air conditioning heating engineer refrigeration technician
+MECH-203,Pipefitter,Lays out installs and maintains pipe systems for heating cooling and industrial processes.,Mechanical,plumber pipe mechanic steamfitter
+MECH-204,Hydraulics Technician,Maintains and repairs hydraulic systems in industrial and mobile equipment.,Mechanical,hydraulic engineer fluid power technician
+ELEC-301,Electrician,Installs and maintains electrical wiring fixtures and control equipment in buildings.,Electrical,sparky wiring contractor electrical installer
+ELEC-302,Elevator Mechanic,Installs maintains and repairs elevators escalators and moving walkways.,Electrical,lift technician escalator mechanic
+ELEC-303,Instrumentation Technician,Calibrates and maintains measurement and control instruments in industrial processes.,Electrical,instrument tech controls technician
+CONS-401,Carpenter,Constructs and repairs wooden structures including framing flooring and furniture.,Construction,joiner woodworker framer
+CONS-402,Plumber,Installs and repairs pipes fixtures and other plumbing equipment used for water distribution.,Construction,pipefitter drain layer sanitary plumber
+CONS-403,Welder,Joins metal parts using heat and various welding processes such as MIG TIG and arc welding.,Construction,metal fabricator arc welder boilermaker
+CONS-404,Bricklayer,Lays bricks blocks and tiles to construct walls chimneys and other structures.,Construction,mason brickie block layer
+MAINT-501,Building Maintenance Technician,Performs general upkeep and repairs on building systems including plumbing electrical and carpentry.,Maintenance,handyman facilities maintenance building super
+MAINT-502,Machine Operator,Operates CNC lathes milling machines and other production machinery.,Maintenance,CNC operator machinist lathe operator
+MAINT-503,Boilermaker,Fabricates assembles and maintains boilers pressure vessels and large pipelines.,Maintenance,boiler technician pressure vessel fabricator
+MAINT-504,Locksmith,Installs repairs and opens locks on doors vehicles and safes.,Maintenance,key cutter security technician lock repair
+MED-601,Surgical Technologist,Prepares operating rooms sterilizes equipment and assists surgeons during procedures.,Medical,scrub tech OR technician surgical assistant
+MED-602,Medical Equipment Technician,Services and repairs diagnostic and therapeutic medical equipment.,Medical,biomedical technician medical device repair
+IT-701,Network Technician,Installs configures and maintains computer networks and telecommunications equipment.,IT,network engineer LAN admin IT support
+IT-702,Hardware Repair Technician,Diagnoses and repairs personal computers servers and peripheral devices.,IT,computer repair tech PC technician desktop support

@@ -1,0 +1,66 @@
+✅ SSL fix applied
+   Combined CA bundle : /tmp/combined_ca.pem
+   certifi.where()    : /tmp/combined_ca.pem
+Loaded 506 classes from anzsic_classes_for_training.csv
+Columns: ['class_code', 'class_name', 'group_code', 'group_name', 'subdivision_code', 'subdivision_name', 'division_code', 'division_name', 'primary_activities', 'exclusions']
+
+Gemini model : gemini-2.5-flash
+GCP project  : top-arc-65ca
+
+GCP token    : ya29.a0ATkoCc7nMHRZ2…  ✅
+
+============================================================
+STEP 1 — Generating positive pairs via Gemini
+============================================================
+Classes to process : 506  (already done: 0)
+Batches of 20       : 26 batches
+Expected pairs     : ~2530
+
+[Batch   1]  classes 1–20  codes: 0111…0144  ❌ JSON decode error: Expecting ',' delimiter: line 221 column 1 (char 5339) — raw[:200]: [
+  {
+    "class_code": "0111",
+    "style": "colloquial",
+    "query": "We grow plants and seedlings under cover."
+  },
+  {
+    "class_code": "0111",
+    "style": "formal",
+    "query": "Provides cov
+[Batch   2]  classes 21–40  codes: 0145…0411  → 100 pairs written  (codes with output: 20/20)
+[Batch   3]  classes 41–60  codes: 0412…0911  → 100 pairs written  (codes with output: 20/20)
+[Batch   4]  classes 61–80  codes: 0919…1174  Gemini HTTP error (attempt 1/3): HTTPSConnectionPool(host='australia-southeast1-aiplatform.googleapis.com', port=443): Read timed out. (read timeout=90)
+Gemini HTTP error (attempt 2/3): HTTPSConnectionPool(host='australia-southeast1-aiplatform.googleapis.com', port=443): Read timed out. (read timeout=90)
+Gemini HTTP error (attempt 3/3): HTTPSConnectionPool(host='australia-southeast1-aiplatform.googleapis.com', port=443): Read timed out. (read timeout=90)
+Gemini failed after 3 attempts
+❌ Skipping batch 4 after 3 failures
+[Batch   5]  classes 81–100  codes: 1181…1351  Gemini HTTP error (attempt 1/3): HTTPSConnectionPool(host='australia-southeast1-aiplatform.googleapis.com', port=443): Read timed out. (read timeout=90)
+Gemini HTTP error (attempt 2/3): HTTPSConnectionPool(host='australia-southeast1-aiplatform.googleapis.com', port=443): Read timed out. (read timeout=90)
+Gemini HTTP error (attempt 3/3): HTTPSConnectionPool(host='australia-southeast1-aiplatform.googleapis.com', port=443): Read timed out. (read timeout=90)
+Gemini failed after 3 attempts
+❌ Skipping batch 5 after 3 failures
+[Batch   6]  classes 101–120  codes: 1352…1709  ❌ JSON decode error: Expecting ',' delimiter: line 386 column 1 (char 9052) — raw[:200]: [
+  {
+    "class_code": "1352",
+    "style": "colloquial",
+    "query": "I make all sorts of shoes and boots."
+  },
+  {
+    "class_code": "1352",
+    "style": "formal",
+    "query": "Our business prod
+[Batch   7]  classes 121–140  codes: 1811…1916  ❌ JSON decode error: Expecting ',' delimiter: line 396 column 3 (char 9718) — raw[:200]: [
+  {
+    "class_code": "1811",
+    "style": "colloquial",
+    "query": "We make gases like oxygen and nitrogen."
+  },
+  {
+    "class_code": "1811",
+    "style": "formal",
+    "query": "Our firm produ
+[Batch   8]  classes 141–160  codes: 1919…2149  Gemini HTTP error (attempt 1/3): HTTPSConnectionPool(host='australia-southeast1-aiplatform.googleapis.com', port=443): Read timed out. (read timeout=90)
+Gemini HTTP error (attempt 2/3): HTTPSConnectionPool(host='australia-southeast1-aiplatform.googleapis.com', port=443): Read timed out. (read timeout=90)
+Gemini HTTP error (attempt 3/3): HTTPSConnectionPool(host='australia-southeast1-aiplatform.googleapis.com', port=443): Read timed out. (read timeout=90)
+Gemini failed after 3 attempts
+❌ Skipping batch 8 after 3 failures
+[Batch   9]  classes 161–180  codes: 2210…2393  

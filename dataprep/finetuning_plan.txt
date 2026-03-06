@@ -1,0 +1,313 @@
+Step 1 — Generate synthetic training data with Gemini (30–35 min)
+Goal: ~2,500 clean (query, anzsic_desc) positive pairs to fine-tune on.
+
+Strategy — work at class_desc level (501 unique classes, not 5,236 rows):
+
+For each of the 501 unique ANZSIC class descriptions, ask Gemini to write 5 natural-language queries a real person might use when describing that business.
+501 × 5 = ~2,500 positive pairs — enough for effective fine-tuning in 2 hours.
+Each pair is (gemini_query, anzsic_desc) where anzsic_desc is the ground-truth search text from anzsic_master.csv.
+Script to create: scripts/generate_synthetic_pairs.py
+
+Key design decisions:
+
+Batch Gemini calls in groups of 20 class descriptions per prompt (reduces API calls from 501 → ~25)
+Cap at 3 epochs of batching with a progress checkpoint file so you can resume if interrupted
+Output: training_data/synthetic_positive_pairs.jsonl — one JSON object per line: {"query": "...", "positive": "...", "class_code": "..."}
+
+
+Step 2 — Build hard negatives programmatically (5 min, no Gemini needed)
+Goal: ~2,000 hard negatives from the structure of anzsic_master.csv itself.
+
+Logic:
+
+For each (query, positive_anzsic_desc) pair, sample 1 negative from the same group but different class — these are semantically close but factually wrong, which forces the model to learn fine-grained distinctions.
+Build this entirely from anzsic_master.csv with pandas — no LLM calls.
+Script: extend scripts/generate_synthetic_pairs.py with a build_hard_negatives() function.
+
+Output: training_data/hard_negatives_auto.jsonl — format: {"anchor": "...", "positive": "...", "negative": "..."}
+
+Step 3 — Fine-tuning script (10 min to write, ~60 min to train)
+Script to create: scripts/finetune_embedder.py
+
+Key choices:
+
+Param	Value	Reason
+Base model	CACHED_PARAPHRASE_MINILM (local snapshot)	Only PyTorch model available offline
+Loss	MultipleNegativesRankingLoss	Best for (query, positive) pairs; uses in-batch negatives
+Batch size	64	Maximises in-batch negatives on MPS/CPU
+Epochs	3	~2,500 pairs × 3 = 7,500 steps
+Warmup	10% of steps	Standard practice
+Eval every	250 steps	InformationRetrievalEvaluator on held-out 10%
+Output	./models/anzsic-minilm-finetuned/	Ready to drop into Embedder(backend="st_cached")
+Training time estimate on Apple Silicon (MPS): ~45–60 min for 3 epochs over 2,500 pairs at batch 64.
+
+Step 4 — Validate fine-tuned model (10 min)
+Run _smoke_test.py (or a new eval cell in the notebook) with the fine-tuned model and compare MRR@10 vs MiniLM baseline across the test_queries.json query set.
+
+
+================================================
+Great question — and it’s one that comes up a lot when people start using LLMs to generate training pairs for embedding‑model finetuning.
+
+Here’s the clean taxonomy.
+
+***
+
+# ✅ **If an LLM generates synthetic training pairs for embedding finetuning — what is that called?**
+
+It depends on **what exactly** you’re trying to replicate or supervise.
+
+There are *three* commonly accepted terms:
+
+***
+
+# **1) LLM‑assisted Synthetic Data Generation (most generic, always correct)**
+
+This is the broad umbrella term.
+
+If you use an LLM to create:
+
+*   positive/negative pairs
+*   similar vs dissimilar examples
+*   query–document relevance labels
+*   contrastive triplets
+
+…then *this* is “synthetic data generation using an LLM”.
+
+This is always correct — no assumptions about supervision source.
+
+***
+
+# **2) Knowledge Distillation (only if you are transferring the LLM’s behaviour)**
+
+This term is correct **only if two conditions hold**:
+
+### ✔ You want the small embedding model to imitate the *behaviour* of the large model
+
+*   e.g., you ask GPT‑4/5/Opus/etc. to judge similarity between two texts
+*   you treat that judgment as a target label (e.g., similarity score, ranking)
+
+### ✔ The large model is the “teacher”, the small embedding model is the “student”
+
+→ That *is* classical **distillation**.
+
+**Examples:**
+
+*   “Rate similarity between A and B from 0 to 5; the embedding model learns to predict this.”
+*   “Given query Q, rank candidate docs by relevance; embeddings learn from that ranking.”
+
+In this case, the synthetic examples *encode the teacher’s knowledge*, so it qualifies as **teacher–student distillation**.
+
+***
+
+# **3) Self‑Training / Pseudo‑Labeling (subset of distillation)**
+
+If you:
+
+*   take unlabeled corpus D
+*   ask an LLM to generate labels (e.g., "similar", "not similar", "category X")
+*   train the embedding model on those labels
+
+…this is commonly called:
+
+*   **pseudo‑labeling**
+*   **self‑training**
+*   **weak supervision**
+
+If the LLM acts as the teacher → still a *form of distillation*.
+
+***
+
+# 🚫 **What it is NOT called**
+
+There are a few terms people *think* apply, but don’t:
+
+### ❌ “Fine‑tuning the LLM”
+
+You’re fine‑tuning the **embedding model**, not the LLM.
+
+### ❌ “Active learning”
+
+Unless you have human-in-the-loop or model‑uncertainty sampling, it doesn’t qualify.
+
+### ❌ “Data augmentation”
+
+Unless you are augmenting *existing labeled data*, not generating new labels.
+
+***
+
+# 📌 **Summary Table (simple yes/no)**
+
+| What you're doing                                            | Correct name                                                      |
+| ------------------------------------------------------------ | ----------------------------------------------------------------- |
+| LLM fabricates text pairs without transferring its knowledge | **Synthetic data generation**                                     |
+| LLM provides similarity/relevance judgements                 | **Knowledge distillation**                                        |
+| LLM labels unlabeled corpus                                  | **Pseudo-labeling / Self-training (also a type of distillation)** |
+| LLM augments existing labeled supervised dataset             | **Augmentation**                                                  |
+| Embedding model learns to mimic LLM’s similarity behaviour   | **Distillation**                                                  |
+
+***
+
+# 🔥 **So what is your case?**
+
+You said:
+
+> *"use an LLM to create training data pairs for finetuning an embedding model"*
+
+Depending on HOW:
+
+### **Case A — LLM generates sentences but no teacher signal**
+
+(e.g. “generate similar and dissimilar examples”)  
+→ **Synthetic data generation** (not necessarily distillation)
+
+### **Case B — LLM explicitly labels what is similar/dissimilar**
+
+→ **Teacher–student knowledge distillation**
+
+### **Case C — LLM ranks or scores pairs**
+
+→ **Rank/distillation**
+
+### **Case D — LLM labels unlabeled corpus**
+
+→ **Pseudo‑labeling (a subtype of distillation)**
+
+***
+
+# ⭐ My recommendation (what most companies do)
+
+Use the LLM as a **similarity judge**, not just a text generator:
+
+*   “Rate semantic similarity from 0–1”
+*   “Is this pair relevant? Yes/No”
+*   “Rank these documents for the query Q”
+
+👉 This *pulls the teacher’s semantic prior directly into your embedding model*.
+
+And yes — this *is* commonly described in papers and industry as **distillation to embeddings**.
+
+***
+
+# If you want, I can also
+
+✔ give you the best prompt patterns for generating *high‑quality* synthetic contrastive pairs  
+✔ propose a full finetuning pipeline for Instructor, E5, or GTE embeddings  
+✔ show you how to structure positive/negative mining for BM25 → embedding hybrid training
+
+Just tell me what you're planning to train (type of embedding model + domain).
+
+======================
+Short answer: **distillation absolutely *does* apply to embedding models like BGE, MiniLM, E5, GTE, etc.**  
+It’s *not* limited to “large LLM → small LLM”.
+
+Let me explain clearly and cleanly — this is a common misconception.
+
+***
+
+# ✅ Distillation **does apply** to embedding models
+
+Distillation means:
+
+> **A larger, more capable model (the teacher) provides supervision that a smaller model (the student) learns to imitate.**
+
+Nothing in that definition requires:
+
+*   both models to be “LLMs”
+*   both models to be decoders
+*   both models to be text‑generators
+*   models to share architecture
+
+Most embedding models today *were literally trained via distillation* from bigger teacher models.
+
+Examples from the literature:
+
+### **MiniLM**
+
+MiniLM was *explicitly distilled* from large Transformers (BERT‑Large, RoBERTa‑Large) using teacher attention / hidden state relations.  
+→ **Teacher: BERT‑Large**, **Student: MiniLM**
+
+### **Sentence‑BERT / SBERT**
+
+Initially trained by **distilling** cross‑encoder teachers into bi‑encoder embeddings.  
+→ **Teacher: Cross‑Encoder**, **Student: Bi‑Encoder**
+
+### **bge (BAAI Embedding models)**
+
+BGE models were trained using:
+
+*   *LLM‑generated contrastive pairs*
+*   *LLM relevance judgments*
+*   *Rank distillation*
+
+→ They call it *distilled contrastive training* in their papers.
+
+### **E5**
+
+E5 embeddings are trained by distilling judgments and ranking signals from larger models and cross‑encoders.
+
+### **GTE (Google’s universal text embeddings)**
+
+Built using **distilled supervision** from LLM‑based teacher signals + search relevance.
+
+So:  
+👉 **distillation is standard in embedding models**  
+👉 **distillation does not require the student to be an LLM**  
+👉 **distillation does not require model-size similarity**
+
+***
+
+# ❗ Why your intuition is understandable
+
+People often associate “distillation” with:
+
+*   **LLM compression** (GPT → smaller GPT‑like)
+*   **teacher–student architectures** that look similar
+
+But technically, “distillation” only means transferring knowledge from a stronger model to a weaker one.
+
+Thus:
+
+### If the LLM generates *labels*
+
+(similarity scores, entailment, ranking signals, pair relevance)
+
+→ **It is distillation.**
+
+### If the LLM generates only *texts*, not labels
+
+(similar sentences, paraphrases, corpus expansion)
+
+→ **It is synthetic data generation, not distillation.**
+
+***
+
+# ✔ Correct Terminology in Each Scenario
+
+| What the LLM does                                             | What the pipeline is called                                     |
+| ------------------------------------------------------------- | --------------------------------------------------------------- |
+| Generates new text pairs without judging                      | **Synthetic data generation**                                   |
+| Labels similarity / relevance between texts                   | **Knowledge distillation**                                      |
+| Ranks documents or gives scores                               | **Rank distillation**                                           |
+| Generates weak labels for unlabeled corpus                    | **Pseudo-labeling / weak supervision** (still distillation-ish) |
+| Creates positive/negative examples and signals which is which | **Distilled contrastive training**                              |
+| Only produces raw text → no judgements                        | **NOT distillation**                                            |
+
+***
+
+# 🎯 Final Answer
+
+**Distillation absolutely applies to embedding models like BGE, MiniLMv6, GTE, E5, etc.**  
+Those models *were trained via distillation already*.
+
+Distillation is *not* tied to whether the student is an LLM.  
+It’s tied to whether the **teacher provides knowledge the student tries to imitate**.
+
+So depending on how you use the LLM:
+
+*   If it **labels similarity/relevance**, you are doing **distillation**.
+*   If it only **generates synthetic text**, then it’s just **LLM-assisted synthetic data generation**.
+
+***
+
+If you want, I can outline the **best prompt templates to generate high‑quality distillation labels** or design a **finetuning recipe for bge or MiniLMv6** based on your domain.
+
